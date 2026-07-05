@@ -1,0 +1,10 @@
+{
+  "name": "speedmetrics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Compare PageSpeed Insights scores (Performance, Accessibility, Best Practices, SEO) across multiple sites on Mobile and Desktop.",
+  "scripts": {
+    "dev": "node server.mjs"
+  }
+}
