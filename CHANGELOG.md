@@ -10,7 +10,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Planned
 - Durable, cross-instance rate limiting (e.g. Upstash Redis) to replace the
   best-effort in-memory limiter for high-traffic public use.
-- Google Cloud quota alert guidance to warn before the free tier is exhausted.
+
+## [1.1.0] - 2026-07-06
+
+Post-audit release: adds the editable resolve step and hardens output handling.
+
+### Added
+- **Editable "Resolve URLs" step.** Pasted links now resolve into an editable
+  list so users can correct best-guess reconstructions (and add/remove rows)
+  before running the comparison — matching the flow described in the README.
+- `?url=` PageSpeed report links (e.g. `pagespeed.web.dev/analysis?url=…`) are
+  now parsed from the query parameter verbatim instead of being silently
+  dropped.
+- `Cmd/Ctrl+Enter` in the paste box triggers Resolve.
+
+### Security
+- HTML-escape site URLs, hostnames, and upstream error text before injecting
+  them into the results table (defensive against markup in any field).
+- Neutralize CSV formula injection on export by prefixing cells that begin with
+  `= + - @` (and tab/CR) with an apostrophe.
 
 ## [1.0.0] - 2026-07-05
 
@@ -39,4 +57,5 @@ Initial release.
 - Documentation (`README.md`) covering key creation, deployment, and usage.
 
 [Unreleased]: https://example.com/compare/HEAD
+[1.1.0]: https://example.com/releases/tag/v1.1.0
 [1.0.0]: https://example.com/releases/tag/v1.0.0

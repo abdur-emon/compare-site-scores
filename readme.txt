@@ -3,7 +3,7 @@
  Compare PageSpeed Insights scores across multiple sites, Mobile & Desktop.
 ===============================================================================
 
-Version:      1.0.0
+Version:      1.1.0
 Requires:     A free Google PageSpeed Insights API key + a Vercel account
 License:      Proprietary / internal (update as appropriate)
 Author:       WPDeveloper
@@ -115,6 +115,10 @@ protect the free quota.
 -------------------------------------------------------------------------------
  CHANGELOG
 -------------------------------------------------------------------------------
+
+  = 1.1.0 =
+  Editable "Resolve URLs" step, parsing of ?url= report links, and hardened
+  output handling (HTML-escaping + CSV formula-injection protection).
 
   = 1.0.0 =
   Initial release: multi-site PageSpeed comparison (Mobile + Desktop),

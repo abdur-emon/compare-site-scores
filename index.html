@@ -47,6 +47,13 @@
   .hint{font-size:12.5px;color:var(--muted);margin-top:9px}
   .hint a{color:var(--accent);text-decoration:none}
   .hint a:hover{text-decoration:underline}
+  .resolved-row{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+  .resolved-input{flex:1;min-width:0;background:#fbfcfe;border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:11px 13px;font-size:13.5px;outline:none;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;transition:border .15s,box-shadow .15s}
+  .resolved-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12);background:#fff}
+  .row-remove{padding:10px 13px;font-size:14px;line-height:1;color:var(--muted);flex:0 0 auto}
+  .row-remove:hover{color:var(--bad);border-color:#f3c7c2}
   .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
   button{cursor:pointer;border:none;border-radius:11px;padding:12px 22px;font-size:14px;font-weight:600;
          font-family:inherit;transition:transform .06s,background .15s,box-shadow .15s,border-color .15s}
@@ -117,11 +124,22 @@
     <div class="hint">Paste report links from pagespeed.web.dev, or just plain site URLs. No API key needed.</div>
 
     <div class="btns">
-      <button class="primary" id="runBtn" type="button">Compare scores ⚡</button>
+      <button class="primary" id="resolveBtn" type="button">Resolve URLs →</button>
       <button class="ghost" id="clearBtn" type="button">Clear</button>
     </div>
 
     <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="resolvedCard" style="display:none">
+    <label>Resolved site URLs — edit any that look wrong, then compare</label>
+    <div id="resolvedList"></div>
+    <p class="hint">Report links are lossy — dots, slashes and colons all collapse to “-”, so these are best guesses. Fix any that look wrong before comparing.</p>
+    <div class="btns">
+      <button class="primary" id="runBtn" type="button">Compare scores ⚡</button>
+      <button class="ghost" id="addRowBtn" type="button">+ Add site</button>
+    </div>
+    <div class="status" id="status2"></div>
   </div>
 
   <div class="results" id="results">
@@ -152,7 +170,16 @@ const CATS = [
   {key:'best-practices', label:'Best Practices'},
   {key:'seo', label:'SEO'},
 ];
-$('#clearBtn').addEventListener('click',()=>{ $('#input').value=''; sites=[]; $('#results').style.display='none'; setStatus(''); });
+// Escape untrusted text before injecting into innerHTML.
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// CSV cell: quote, escape embedded quotes, and neutralize spreadsheet formula injection.
+function csvCell(v){ let s=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; }
+
+$('#clearBtn').addEventListener('click',()=>{
+  $('#input').value=''; sites=[];
+  $('#resolvedCard').style.display='none'; $('#resolvedList').innerHTML='';
+  $('#results').style.display='none'; setStatus(''); setStatus2('');
+});
 
 // ---- Reconstruct site URL from a pagespeed.web.dev report link ----
 // The link collapses '.', '/', ':' all into '-', so it is ambiguous. Best guess; user edits.
@@ -160,6 +187,9 @@ function reconstructFromLink(link){
   try{
     const u = new URL(link);
     if(!u.hostname.includes('pagespeed.web.dev')) return null;
+    // Some report links carry the exact target in a ?url= param — use it verbatim (no guessing needed).
+    const q = u.searchParams.get('url');
+    if(q){ try{ return new URL(q).href.replace(/\/$/,''); }catch(e){} }
     const parts = u.pathname.split('/').filter(Boolean); // ['analysis', encoded, id]
     const enc = parts[1];
     if(!enc) return null;
@@ -193,6 +223,44 @@ function resolveAll(){
   const lines = $('#input').value.split('\n').map(l=>l.trim()).filter(Boolean);
   sites = lines.map(l => ({ url: normalizePlainUrl(l) || '' }));
 }
+
+// ---- Step 1: resolve pasted links into an editable list the user can correct ----
+function rowHtml(url){
+  return `<div class="resolved-row">
+    <input class="resolved-input" type="text" spellcheck="false" placeholder="https://example.com" value="${esc(url)}" />
+    <button class="row-remove ghost" type="button" title="Remove">✕</button>
+  </div>`;
+}
+function renderResolved(){
+  $('#resolvedList').innerHTML = sites.map(s => rowHtml(s.url)).join('');
+}
+// ---- Step 2: read the (possibly edited) URLs back out of the inputs at compare time ----
+function gatherSites(){
+  sites = [...document.querySelectorAll('.resolved-input')].map(inp => ({
+    url: normalizePlainUrl(inp.value) || '', raw: inp.value.trim(),
+  }));
+}
+
+$('#resolveBtn').addEventListener('click', ()=>{
+  resolveAll();
+  if(!sites.length){ setStatus('Paste at least one report link or URL above.', true); return; }
+  setStatus('');
+  renderResolved();
+  $('#resolvedCard').style.display='block';
+  $('#results').style.display='none';
+  const unresolved = sites.filter(s=>!s.url).length;
+  setStatus2(unresolved ? unresolved+' link(s) could not be auto-resolved — fill them in below.' :
+    'Review the URLs, fix any wrong guesses, then compare.', !!unresolved);
+  $('#resolvedCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+});
+$('#addRowBtn').addEventListener('click', ()=>{
+  $('#resolvedList').insertAdjacentHTML('beforeend', rowHtml(''));
+  const inputs = document.querySelectorAll('.resolved-input');
+  inputs[inputs.length-1].focus();
+});
+$('#resolvedList').addEventListener('click', e=>{
+  if(e.target.closest('.row-remove')) e.target.closest('.resolved-row').remove();
+});
 // ---- fetch via our serverless proxy ----
 function scoreClass(v){ if(v==null) return 'n'; if(v>=90) return 'g'; if(v>=50) return 'a'; return 'b'; }
 async function fetchPSI(url, strategy){
@@ -222,8 +290,8 @@ function renderTable(strategy, rows){
   html += `</tr></thead><tbody>`;
   rows.forEach(r=>{
     const host=(()=>{try{return new URL(r.url).hostname}catch(e){return r.url}})();
-    html += `<tr><td class="site">${host}<small>${r.url}</small></td>`;
-    if(r.error){ html += `<td colspan="4" class="cellfail">⚠ ${r.error}</td>`; }
+    html += `<tr><td class="site">${esc(host)}<small>${esc(r.url)}</small></td>`;
+    if(r.error){ html += `<td colspan="4" class="cellfail">⚠ ${esc(r.error)}</td>`; }
     else if(r.loading){ CATS.forEach(()=> html += `<td><span class="spin"></span></td>`); }
     else {
       CATS.forEach(c=>{
@@ -243,12 +311,14 @@ $('#runBtn').addEventListener('click', run);
 
 async function run(){
   if(running) return;
-  resolveAll();
+  gatherSites();
+  const skipped = sites.filter(s=>s.raw && !s.url).length;
   sites = sites.filter(s=>s.url);
-  if(!sites.length){ setStatus('Add at least one report link or URL.', true); return; }
+  if(!sites.length){ setStatus2('Add at least one valid site URL.', true); return; }
 
   running=true; $('#runBtn').disabled=true;
-  setStatus('Running Lighthouse for '+sites.length+' site(s) × Mobile + Desktop … this can take 20–60s.');
+  setStatus2('Running Lighthouse for '+sites.length+' site(s) × Mobile + Desktop … this can take 20–60s.'
+    + (skipped ? ' ('+skipped+' blank/invalid row(s) skipped.)' : ''));
   $('#results').style.display='block';
 
   const grid = {
@@ -275,13 +345,14 @@ async function run(){
 
   running=false; $('#runBtn').disabled=false;
   const fails=[...grid.mobile,...grid.desktop].filter(r=>r.error).length;
-  setStatus(fails? ('Done — '+fails+' request(s) failed (see ⚠ rows). Try again to retry.') : 'Done ✓', !!fails);
+  setStatus2(fails? ('Done — '+fails+' request(s) failed (see ⚠ rows). Try again to retry.') : 'Done ✓', !!fails);
 }
 function paint(grid){
   $('#mobileBlock').innerHTML = renderTable('mobile', grid.mobile);
   $('#desktopBlock').innerHTML = renderTable('desktop', grid.desktop);
 }
 function setStatus(msg, err){ const s=$('#status'); s.textContent=msg; s.className='status'+(err?' err':''); }
+function setStatus2(msg, err){ const s=$('#status2'); s.textContent=msg; s.className='status'+(err?' err':''); }
 
 // ---- CSV export ----
 $('#csvBtn').addEventListener('click',()=>{
@@ -291,7 +362,7 @@ $('#csvBtn').addEventListener('click',()=>{
   ['mobile','desktop'].forEach(st=>{
     lastGrid[st].forEach(r=>{
       const row=[st, r.url, ...CATS.map(c=> r.error?'ERR':(r.data?.[c.key] ?? ''))];
-      lines.push(row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+      lines.push(row.map(csvCell).join(','));
     });
   });
   const blob=new Blob([lines.join('\n')],{type:'text/csv'});
@@ -300,8 +371,8 @@ $('#csvBtn').addEventListener('click',()=>{
   URL.revokeObjectURL(a.href);
 });
 
-// start with an empty form; the resolved list fills in as the user pastes URLs
-resolveAll();
+// Enter/Ctrl+Enter in the paste box triggers Resolve for keyboard users.
+$('#input').addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#resolveBtn').click(); } });
 </script>
 </body>
 </html>
