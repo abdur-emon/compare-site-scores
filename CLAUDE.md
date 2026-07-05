@@ -31,8 +31,9 @@ Google PageSpeed Insights API
 - **`api/psi.js`** — the only backend. Validates `url` + `strategy`, rate-limits
   per IP, calls Google with all four categories, retries transient 5xx up to 3×
   with backoff (fails fast on 4xx), trims the large Lighthouse response down to
-  `{ url, strategy, finalUrl, fetchTime, scores }`, and sets a 24h CDN cache
-  header (`s-maxage=86400, stale-while-revalidate=604800`).
+  `{ url, strategy, finalUrl, fetchTime, scores }`, and returns it with
+  `Cache-Control: no-store` — every request runs a **fresh** live test so
+  re-tests reflect site improvements (like pagespeed.web.dev).
 - **`server.mjs`** — LOCAL DEV ONLY. Zero-dependency static server + `.env`
   loader that routes `/api/psi` through the real `api/psi.js` handler so dev
   mirrors production. Vercel does NOT use this file.
@@ -76,12 +77,22 @@ Opening `index.html` via `file://` will NOT work — `/api/psi` needs the server
   editing the key.
 - The four score categories are defined in two places that must stay in sync:
   `CATEGORIES` in `api/psi.js` and `CATS` in `index.html`.
-- Report-link → URL reconstruction is intentionally a best guess; the UI lets
-  the user correct it. Don't try to make it "exact" — the encoding is lossy.
+- Report-link → URL reconstruction is intentionally a best guess. The **Compare**
+  button runs plain URLs immediately and only shows the editable confirm step when
+  a report link is a lossy guess (`ambiguous`) or a line can't be read. Don't try
+  to make reconstruction "exact" — the encoding is lossy.
+- **Styling is token-driven.** Colors come from CSS custom properties on `:root`
+  (`--accent`, `--bg`, `--txt`, `--muted`, `--line`, plus semantic `--good`/`--avg`
+  /`--bad`). The theme is **Emerald** (`--accent:#059669`); change the tokens, not
+  scattered hex values. The design is intentionally **flat** — `--shadow*` are
+  `none` and there are no `box-shadow` drop shadows; keep it that way unless asked.
+  Semantic score colors (good/avg/bad) are separate from the accent and shouldn't
+  change with the theme.
 - The in-memory rate limiter in `api/psi.js` is best-effort per warm instance
-  (resets on cold start, not shared across instances). CDN caching is the real
-  quota protection. If asked to harden abuse protection, add a durable limiter
-  (e.g. Upstash Redis) rather than tuning the in-memory one.
+  (resets on cold start, not shared across instances). Since responses are
+  `no-store` (no CDN cache), this limiter is now the **primary** quota safeguard.
+  If asked to harden abuse protection, add a durable limiter (e.g. Upstash Redis)
+  rather than tuning the in-memory one.
 
 ## Deployment
 

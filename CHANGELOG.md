@@ -13,16 +13,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.0] - 2026-07-06
 
-Post-audit release: adds the editable resolve step and hardens output handling.
+Post-audit release: smart one-click compare, fresh-run scoring, a redesigned
+landing page with a new theme and logo, and hardened output handling.
 
 ### Added
-- **Editable "Resolve URLs" step.** Pasted links now resolve into an editable
-  list so users can correct best-guess reconstructions (and add/remove rows)
-  before running the comparison — matching the flow described in the README.
+- **Smart one-click Compare.** Plain URLs compare immediately; an editable confirm
+  step appears only when a `pagespeed.web.dev` report link is a lossy guess (or a
+  line can't be read), so users can fix it before the run.
 - `?url=` PageSpeed report links (e.g. `pagespeed.web.dev/analysis?url=…`) are
   now parsed from the query parameter verbatim instead of being silently
   dropped.
-- `Cmd/Ctrl+Enter` in the paste box triggers Resolve.
+- `Cmd/Ctrl+Enter` in the paste box triggers Compare.
+- Redesigned landing page: top nav bar with wordmark + outlined "PageSpeed
+  Insights" link, a centered hero (status pill + one-line headline + tagline),
+  and a compact footer credit.
+
+### Changed
+- **New Emerald color theme** across the whole UI (accent, background, focus
+  states), a **rocket logo + favicon**, and a **flat, shadowless** card style.
+- **Comparisons now run fresh every time** (`Cache-Control: no-store`, replacing
+  the 24h CDN cache) so re-testing a site immediately reflects improvements —
+  matching pagespeed.web.dev behavior. The per-IP rate limiter is now the primary
+  safeguard for the free API quota.
 
 ### Security
 - HTML-escape site URLs, hostnames, and upstream error text before injecting

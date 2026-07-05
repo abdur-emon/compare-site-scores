@@ -4,11 +4,12 @@ A public web app: paste PageSpeed Insights report links (or plain URLs) and comp
 **Performance, Accessibility, Best Practices, and SEO** across multiple sites — on **Mobile and Desktop**.
 
 Visitors need **no API key**. Your Google key lives server-side in a Vercel serverless
-function; results are cached at the CDN for 24h to protect the free quota.
+function. Every comparison runs a **fresh** live Lighthouse test, so re-testing a site
+after changes immediately reflects any improvements (like pagespeed.web.dev).
 
 ```
 index.html      → frontend (static)
-api/psi.js       → serverless proxy that holds the secret key + caches results
+api/psi.js       → serverless proxy that holds the secret key + runs fresh tests
 vercel.json      → function config (60s max duration)
 ```
 
@@ -54,23 +55,23 @@ Your site is live at `https://<your-project>.vercel.app`. Add a custom domain in
 
 ## 3. Use it
 
-Paste report links or URLs (one per line) → **Resolve URLs** → check/fix the resolved
-site URLs → **Compare scores**. Download results as CSV.
+Paste report links or URLs (one per line) → **Compare scores**. Download results as CSV.
 
-> **Why check the resolved URLs?** A report link like
-> `…/analysis/https-gentle-farm-231751-1wp-site/…` collapses dots *and* dashes into `-`,
-> so it can't be reversed with certainty. The app makes a best guess and lets you edit it.
+Plain URLs compare immediately. If you paste a `pagespeed.web.dev` **report link**, the app
+shows a quick confirm step first so you can fix its best-guess URL — because a link like
+`…/analysis/https-gentle-farm-231751-1wp-site/…` collapses dots *and* dashes into `-` and
+can't be reversed with certainty.
 
 ---
 
 ## Notes
 
-- **Fresh runs:** the app runs a live Lighthouse test, so scores can differ slightly from
-  a saved report snapshot. Repeat comparisons of the same URL are served from the 24h cache.
-- **Quota / abuse protection:** CDN caching (per URL + strategy) is the main safeguard,
-  plus a lightweight per-IP rate limit in the function. For a high-traffic public site,
-  consider adding a durable rate limiter (e.g. Upstash Redis) and/or a Cloud Console
-  quota alert on the key.
+- **Fresh runs:** every comparison runs a live Lighthouse test (`Cache-Control: no-store`),
+  so scores can differ slightly between runs and always reflect the site's current state —
+  re-test after changes to see improvements.
+- **Quota / abuse protection:** with no caching, the per-IP rate limit in the function is
+  the primary safeguard for the free quota (25k/day). For a high-traffic public site,
+  add a durable rate limiter (e.g. Upstash Redis) and a Cloud Console quota alert on the key.
 - **Local dev:** `npm i -g vercel && vercel dev` (set `PSI_API_KEY` locally first, e.g.
   `vercel env pull`), then open the printed localhost URL. Opening `index.html` directly
   via `file://` will **not** work because `/api/psi` needs the server.

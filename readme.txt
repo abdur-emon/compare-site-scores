@@ -19,8 +19,8 @@ Practices, and SEO scores across multiple sites -- on both Mobile and Desktop,
 side by side. Results can be downloaded as CSV.
 
 Visitors need NO API key of their own. Your Google key lives server-side in a
-Vercel serverless function, and results are cached at the CDN for 24h to
-protect the free quota.
+Vercel serverless function. Every comparison runs a fresh live test, so
+re-testing a site after changes immediately reflects any improvements.
 
 
 -------------------------------------------------------------------------------
@@ -97,14 +97,14 @@ protect the free quota.
  NOTES
 -------------------------------------------------------------------------------
 
-  * Fresh runs: the app triggers a live Lighthouse test, so scores can differ
-    slightly from a saved report snapshot. Repeat comparisons of the same URL
-    are served from the 24h CDN cache.
+  * Fresh runs: every comparison triggers a live Lighthouse test (no caching),
+    so scores can differ slightly between runs and always reflect the site's
+    current state -- re-test after changes to see improvements.
 
-  * Quota / abuse protection: CDN caching (per URL + strategy) is the main
-    safeguard, plus a lightweight per-IP rate limit in the function. For a
-    high-traffic public site, consider a durable rate limiter (e.g. Upstash
-    Redis) and a Google Cloud quota alert on the key.
+  * Quota / abuse protection: with no caching, the per-IP rate limit in the
+    function is the primary safeguard for the free quota (25k/day). For a
+    high-traffic public site, add a durable rate limiter (e.g. Upstash Redis)
+    and a Google Cloud quota alert on the key.
 
   * Report links are ambiguous: a link like
     .../analysis/https-gentle-farm-231751-1wp-site/... collapses dots and
@@ -117,8 +117,10 @@ protect the free quota.
 -------------------------------------------------------------------------------
 
   = 1.1.0 =
-  Editable "Resolve URLs" step, parsing of ?url= report links, and hardened
-  output handling (HTML-escaping + CSV formula-injection protection).
+  Smart one-click compare (with a confirm step only for lossy report links),
+  parsing of ?url= report links, fresh-run scoring (no cache, so improvements
+  show on re-test), a redesigned landing page + Emerald theme + rocket logo,
+  and hardened output handling (HTML-escaping + CSV-injection protection).
 
   = 1.0.0 =
   Initial release: multi-site PageSpeed comparison (Mobile + Desktop),

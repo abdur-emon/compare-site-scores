@@ -81,10 +81,10 @@ export default async function handler(req, res) {
       scores[c] = s == null ? null : Math.round(s * 100);
     });
 
-    // Cache each unique url+strategy at Vercel's CDN for 24h (protects the quota and
-    // gives every visitor the same, consistent scores). Served stale for up to a week
-    // while revalidating in the background.
-    res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+    // Run fresh every time (no CDN cache) so a re-test always reflects the site's
+    // current state — this is what lets users see improvements immediately, like
+    // pagespeed.web.dev. Quota is protected by the per-IP rate limiter instead.
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
       url,
       strategy,
