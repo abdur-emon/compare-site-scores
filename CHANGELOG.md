@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to **SpeedMetrics** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Planned
+- Durable, cross-instance rate limiting (e.g. Upstash Redis) to replace the
+  best-effort in-memory limiter for high-traffic public use.
+- Google Cloud quota alert guidance to warn before the free tier is exhausted.
+
+## [1.0.0] - 2026-07-05
+
+Initial release.
+
+### Added
+- **Frontend** (`index.html`) — single-page, framework-free UI to paste
+  PageSpeed Insights report links or plain site URLs and compare
+  **Performance, Accessibility, Best Practices, and SEO** scores.
+- Side-by-side **Mobile and Desktop** result tables with color-coded score
+  badges (green 90–100, amber 50–89, red 0–49) and per-column "best" highlight.
+- Best-guess reconstruction of a site URL from a `pagespeed.web.dev` report link,
+  with user-editable results (the encoding is lossy and ambiguous).
+- Client-side concurrency pool (max 3 in-flight requests) and CSV export of results.
+- **Serverless proxy** (`api/psi.js`) — holds the Google API key server-side so
+  visitors need no key of their own; validates input, trims the Lighthouse
+  payload to the four scores, and returns a compact JSON response.
+- Transient-failure handling: retries PageSpeed 5xx responses up to 3× with
+  backoff; fails fast on 4xx.
+- CDN caching (`s-maxage=86400`, `stale-while-revalidate=604800`) per URL +
+  strategy to protect the free API quota and keep scores consistent for all visitors.
+- Best-effort per-IP in-memory rate limiter (40 requests/minute per warm instance).
+- **Local dev server** (`server.mjs`) — zero-dependency static server that routes
+  `/api/psi` through the real serverless handler and loads `.env` for the key.
+- **Vercel config** (`vercel.json`) — 60s max duration for the PSI function.
+- Documentation (`README.md`) covering key creation, deployment, and usage.
+
+[Unreleased]: https://example.com/compare/HEAD
+[1.0.0]: https://example.com/releases/tag/v1.0.0
