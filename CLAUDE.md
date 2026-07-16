@@ -4,7 +4,7 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## What this is
 
-**SpeedMetrics** — a small public web app that compares Google PageSpeed
+**Site Score Compare** — a small public web app that compares Google PageSpeed
 Insights scores (Performance, Accessibility, Best Practices, SEO) across
 multiple sites, on Mobile and Desktop. Deploys to Vercel as a static frontend
 plus one serverless function. **No build step, no runtime dependencies, no

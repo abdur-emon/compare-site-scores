@@ -1,4 +1,4 @@
-# SpeedMetrics
+# Site Score Compare
 
 A public web app: paste PageSpeed Insights report links (or plain URLs) and compare
 **Performance, Accessibility, Best Practices, and SEO** across multiple sites — on **Mobile and Desktop**.

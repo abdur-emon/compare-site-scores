@@ -46,4 +46,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 const port = process.env.PORT || 5050;
-server.listen(port, () => console.log('PageSpeed Compare (dev) → http://localhost:' + port));
+server.listen(port, () => console.log('Site Score Compare (dev) → http://localhost:' + port));

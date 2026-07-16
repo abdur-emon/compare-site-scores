@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **SpeedMetrics** are documented in this file.
+All notable changes to **Site Score Compare** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Planned
 - Durable, cross-instance rate limiting (e.g. Upstash Redis) to replace the
   best-effort in-memory limiter for high-traffic public use.
+
+## [1.2.0] - 2026-07-16
+
+### Changed
+- **Renamed the app to "Site Score Compare"** (from "SpeedMetrics") across the
+  UI (page title, Open Graph title, nav wordmark, footer), the CSV export
+  filename, the package name, and the docs.
+- Input copy now leads with **site URLs** instead of PageSpeed report links,
+  matching how people actually use it. Report-link parsing remains as a silent
+  fallback (with its confirm step) when one is pasted.
 
 ## [1.1.0] - 2026-07-06
 
@@ -76,5 +86,6 @@ Initial release.
 - Documentation (`README.md`) covering key creation, deployment, and usage.
 
 [Unreleased]: https://example.com/compare/HEAD
+[1.2.0]: https://example.com/releases/tag/v1.2.0
 [1.1.0]: https://example.com/releases/tag/v1.1.0
 [1.0.0]: https://example.com/releases/tag/v1.0.0
