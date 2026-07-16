@@ -318,12 +318,13 @@ async function fetchPSI(url, strategy){
   if(!res.ok) throw new Error(data.error || ('HTTP '+res.status));
   return data.scores;
 }
-// One transparent retry. A slow first run often finishes server-side at Google and
-// returns quickly the second time, so retry once before surfacing an error.
+// One transparent retry. When a heavy run exceeds the serverless time limit, Google
+// still finishes it server-side and caches it — so we wait ~10s (long enough for that
+// to land) and try once more, which usually returns the cached result quickly.
 async function fetchPSIRetry(url, strategy){
   try{ return await fetchPSI(url, strategy); }
   catch(e){
-    await new Promise(r=>setTimeout(r, 2500));
+    await new Promise(r=>setTimeout(r, 10000));
     return await fetchPSI(url, strategy);
   }
 }
