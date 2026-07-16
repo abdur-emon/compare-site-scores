@@ -54,13 +54,20 @@ export default async function handler(req, res) {
   api.searchParams.set('key', key);
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 55_000);
+  const BUDGET_MS = 58_000;             // stay just under the 60s Vercel function limit
+  const startedAt = Date.now();
+  const timeout = setTimeout(() => controller.abort(), BUDGET_MS);
   try {
     // PageSpeed occasionally returns a transient 500 ("Something went wrong").
     // Retry up to 2 times with a short backoff before giving up.
     let r, data, lastErr;
     for (let attempt = 0; attempt < 3; attempt++) {
-      if (attempt > 0) await new Promise((res) => setTimeout(res, 1500 * attempt));
+      if (attempt > 0) {
+        // Don't start another attempt unless there's realistically time to finish it,
+        // so an internal retry never pushes us past the function's hard time limit.
+        if (Date.now() - startedAt > BUDGET_MS - 20_000) break;
+        await new Promise((res) => setTimeout(res, 1500 * attempt));
+      }
       r = await fetch(api.toString(), { signal: controller.signal });
       data = await r.json();
       const ok = r.ok && !data.error;

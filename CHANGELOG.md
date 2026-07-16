@@ -36,6 +36,13 @@ landing page with a new theme and logo, and hardened output handling.
   matching pagespeed.web.dev behavior. The per-IP rate limiter is now the primary
   safeguard for the free API quota.
 
+### Fixed
+- Slow sites that time out on the first Lighthouse run (the 60s function limit)
+  now **auto-retry once** transparently — the run usually finishes server-side at
+  Google and returns quickly the second time, so the ⚠ error is avoided. The
+  function budget was raised to 58s and its internal retries are now time-aware
+  so they can't themselves cause a timeout.
+
 ### Security
 - HTML-escape site URLs, hostnames, and upstream error text before injecting
   them into the results table (defensive against markup in any field).

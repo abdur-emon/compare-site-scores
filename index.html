@@ -318,6 +318,15 @@ async function fetchPSI(url, strategy){
   if(!res.ok) throw new Error(data.error || ('HTTP '+res.status));
   return data.scores;
 }
+// One transparent retry. A slow first run often finishes server-side at Google and
+// returns quickly the second time, so retry once before surfacing an error.
+async function fetchPSIRetry(url, strategy){
+  try{ return await fetchPSI(url, strategy); }
+  catch(e){
+    await new Promise(r=>setTimeout(r, 2500));
+    return await fetchPSI(url, strategy);
+  }
+}
 async function pool(tasks, limit){
   let i=0;
   async function worker(){ while(i<tasks.length){ const c=i++; try{ await tasks[c](); }catch(e){} } }
@@ -382,7 +391,7 @@ async function run(){
     sites.forEach((s,idx)=>{
       tasks.push(async()=>{
         try{
-          const data = await fetchPSI(s.url, st);
+          const data = await fetchPSIRetry(s.url, st);
           grid[st][idx] = {url:s.url, loading:false, data, error:null};
         }catch(e){
           grid[st][idx] = {url:s.url, loading:false, data:null, error:e.message};
