@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SpeedMetrics — Compare PageSpeed Insights scores across sites</title>
+<title>Site Score Compare — Compare PageSpeed Insights scores across sites</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 4 C19.6 7.6 20.6 13 19.4 18 L12.6 18 C11.4 13 12.4 7.6 16 4 Z' fill='%23fff'/%3E%3Ccircle cx='16' cy='11' r='2' fill='%23059669'/%3E%3Cpath d='M12.6 16.5 L9.5 20.5 L12.8 19.3 Z' fill='%23fff'/%3E%3Cpath d='M19.4 16.5 L22.5 20.5 L19.2 19.3 Z' fill='%23fff'/%3E%3C/svg%3E" />
 <meta name="description" content="Paste your site URLs and compare Performance, Accessibility, Best Practices and SEO scores across multiple sites — on Mobile and Desktop. No API key needed." />
-<meta property="og:title" content="SpeedMetrics" />
+<meta property="og:title" content="Site Score Compare" />
 <meta property="og:description" content="Compare PageSpeed Insights scores across multiple sites, Mobile & Desktop." />
 <meta property="og:type" content="website" />
 <style>
@@ -124,7 +124,7 @@
 <div class="wrap">
   <nav class="topbar">
     <div class="brand">
-      <div class="logo" role="img" aria-label="SpeedMetrics logo">
+      <div class="logo" role="img" aria-label="Site Score Compare logo">
         <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M16 4 C19.6 7.6 20.6 13 19.4 18 L12.6 18 C11.4 13 12.4 7.6 16 4 Z" fill="#fff"/>
           <circle cx="16" cy="11" r="2" fill="#059669"/>
@@ -134,7 +134,7 @@
         </svg>
       </div>
       <div class="brand-text">
-        <span class="brand-name">SpeedMetrics</span>
+        <span class="brand-name">Site Score Compare</span>
         <span class="brand-tag">PageSpeed Comparison</span>
       </div>
     </div>
@@ -189,7 +189,7 @@
 
   <div class="footer">
     Live Lighthouse scores via Google PageSpeed Insights — they may vary slightly between runs.
-    <div class="footer-credit">© 2026 SpeedMetrics — Built with <span class="heart" aria-label="love">❤️</span> by <a href="https://emon.info/" target="_blank" rel="noopener">Abdur Rahman Emon</a></div>
+    <div class="footer-credit">© 2026 Site Score Compare — Built with <span class="heart" aria-label="love">❤️</span> by <a href="https://emon.info/" target="_blank" rel="noopener">Abdur Rahman Emon</a></div>
   </div>
 </div>
 
@@ -427,7 +427,7 @@ $('#csvBtn').addEventListener('click',()=>{
   });
   const blob=new Blob([lines.join('\n')],{type:'text/csv'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download='speedmetrics.csv'; a.click();
+  a.href=URL.createObjectURL(blob); a.download='site-score-compare.csv'; a.click();
   URL.revokeObjectURL(a.href);
 });
 

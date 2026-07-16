@@ -1,9 +1,9 @@
 ===============================================================================
- SpeedMetrics
+ Site Score Compare
  Compare PageSpeed Insights scores across multiple sites, Mobile & Desktop.
 ===============================================================================
 
-Version:      1.1.0
+Version:      1.2.0
 Requires:     A free Google PageSpeed Insights API key + a Vercel account
 License:      Proprietary / internal (update as appropriate)
 Author:       WPDeveloper
@@ -13,10 +13,10 @@ Author:       WPDeveloper
  DESCRIPTION
 -------------------------------------------------------------------------------
 
-SpeedMetrics is a public web app. Paste PageSpeed Insights report links (or
-plain site URLs), one per line, and compare Performance, Accessibility, Best
-Practices, and SEO scores across multiple sites -- on both Mobile and Desktop,
-side by side. Results can be downloaded as CSV.
+Site Score Compare is a public web app. Paste your site URLs, one per line, and
+compare Performance, Accessibility, Best Practices, and SEO scores across
+multiple sites -- on both Mobile and Desktop, side by side. Results can be
+downloaded as CSV.
 
 Visitors need NO API key of their own. Your Google key lives server-side in a
 Vercel serverless function. Every comparison runs a fresh live test, so
