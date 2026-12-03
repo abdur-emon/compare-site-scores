@@ -1,11 +1,20 @@
-// Serverless function (Vercel) — proxies PageSpeed Insights so the API key stays secret.
+// PageSpeed Insights proxy — keeps the Google API key on the server.
 // GET /api/psi?url=<site>&strategy=mobile|desktop
 // Returns a trimmed { url, strategy, finalUrl, fetchTime, scores } payload.
+//
+// A plain Node `http` handler, mounted by server.mjs as handlePsi(req, res, clientIp).
 
-const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
+// Score keys as they appear in the response (lighthouseResult.categories) — must match
+// CATS in index.html — mapped to the API's documented request enum values.
+const CATEGORIES = {
+  'performance': 'PERFORMANCE',
+  'accessibility': 'ACCESSIBILITY',
+  'best-practices': 'BEST_PRACTICES',
+  'seo': 'SEO',
+};
 
-// Best-effort in-memory rate limiter (per warm instance). CDN caching below is the
-// primary quota protection; this just blunts bursts from a single hot instance.
+// Best-effort in-memory rate limiter (per process; resets on restart). Responses are
+// `no-store` (every request runs a fresh test), so this is the primary quota safeguard.
 const hits = new Map();
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 40;
@@ -18,6 +27,12 @@ function rateLimited(ip) {
   return arr.length > MAX_PER_WINDOW;
 }
 
+// Max time for one request to Google (a Lighthouse run usually takes 15–60s).
+// Must stay below the read timeout of the reverse proxy in front of the server —
+// nginx (used by xCloud) defaults to 60s — so a slow run ends in a clean JSON 504
+// that the browser auto-retries, not the proxy's HTML error page.
+const BUDGET_MS = Number(process.env.PSI_TIMEOUT_MS) || 55_000;
+
 function isValidHttpUrl(u) {
   try {
     const x = new URL(u);
@@ -27,46 +42,54 @@ function isValidHttpUrl(u) {
   }
 }
 
-export default async function handler(req, res) {
-  const url = (req.query.url || '').toString().trim();
-  const strategy = (req.query.strategy || 'mobile').toString();
+function send(res, status, body) {
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    // Never cache: every request runs a fresh live test so re-tests reflect site
+    // improvements immediately, like pagespeed.web.dev.
+    'cache-control': 'no-store',
+  });
+  res.end(JSON.stringify(body));
+}
+
+export default async function handlePsi(req, res, clientIp = 'unknown') {
+  const q = new URL(req.url, 'http://localhost').searchParams;
+  const url = (q.get('url') || '').trim();
+  const strategy = q.get('strategy') || 'mobile';
 
   const key = process.env.PSI_API_KEY;
   if (!key) {
-    return res.status(500).json({ error: 'Server is missing PSI_API_KEY. Set it in Vercel → Settings → Environment Variables.' });
+    return send(res, 500, { error: 'Server is missing PSI_API_KEY. Set it in the server environment (or .env) and restart.' });
   }
   if (!isValidHttpUrl(url)) {
-    return res.status(400).json({ error: 'Invalid or missing url parameter.' });
+    return send(res, 400, { error: 'Invalid or missing url parameter.' });
   }
   if (strategy !== 'mobile' && strategy !== 'desktop') {
-    return res.status(400).json({ error: 'strategy must be "mobile" or "desktop".' });
+    return send(res, 400, { error: 'strategy must be "mobile" or "desktop".' });
   }
-
-  const ip = (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() || 'unknown';
-  if (rateLimited(ip)) {
-    return res.status(429).json({ error: 'Too many requests — please slow down and try again in a minute.' });
+  if (rateLimited(clientIp)) {
+    return send(res, 429, { error: 'Too many requests — please slow down and try again in a minute.' });
   }
 
   const api = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
   api.searchParams.set('url', url);
-  api.searchParams.set('strategy', strategy);
-  CATEGORIES.forEach((c) => api.searchParams.append('category', c));
+  api.searchParams.set('strategy', strategy.toUpperCase());
+  Object.values(CATEGORIES).forEach((c) => api.searchParams.append('category', c));
   api.searchParams.set('key', key);
 
   const controller = new AbortController();
-  const BUDGET_MS = 58_000;             // stay just under the 60s Vercel function limit
   const startedAt = Date.now();
   const timeout = setTimeout(() => controller.abort(), BUDGET_MS);
   try {
     // PageSpeed occasionally returns a transient 500 ("Something went wrong").
-    // Retry up to 2 times with a short backoff before giving up.
+    // Up to 3 attempts with a short backoff before giving up.
     let r, data, lastErr;
     for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt > 0) {
-        // Don't start another attempt unless there's realistically time to finish it,
-        // so an internal retry never pushes us past the function's hard time limit.
+        // Don't start another attempt unless there's realistically time to finish it
+        // within the budget.
         if (Date.now() - startedAt > BUDGET_MS - 20_000) break;
-        await new Promise((res) => setTimeout(res, 1500 * attempt));
+        await new Promise((done) => setTimeout(done, 1500 * attempt));
       }
       r = await fetch(api.toString(), { signal: controller.signal });
       data = await r.json();
@@ -78,21 +101,17 @@ export default async function handler(req, res) {
       if (!transient) break;
     }
     if (lastErr) {
-      return res.status(r.status >= 400 && r.status < 500 ? r.status : 502).json({ error: lastErr });
+      return send(res, r.status >= 400 && r.status < 500 ? r.status : 502, { error: lastErr });
     }
 
     const cats = data.lighthouseResult?.categories || {};
     const scores = {};
-    CATEGORIES.forEach((c) => {
+    Object.keys(CATEGORIES).forEach((c) => {
       const s = cats[c]?.score;
       scores[c] = s == null ? null : Math.round(s * 100);
     });
 
-    // Run fresh every time (no CDN cache) so a re-test always reflects the site's
-    // current state — this is what lets users see improvements immediately, like
-    // pagespeed.web.dev. Quota is protected by the per-IP rate limiter instead.
-    res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({
+    return send(res, 200, {
       url,
       strategy,
       finalUrl: data.lighthouseResult?.finalUrl || url,
@@ -101,7 +120,7 @@ export default async function handler(req, res) {
     });
   } catch (e) {
     const timedOut = e.name === 'AbortError';
-    return res.status(504).json({
+    return send(res, 504, {
       error: timedOut ? 'PageSpeed took too long to respond — please try again.' : `Upstream fetch failed: ${e.message}`,
     });
   } finally {

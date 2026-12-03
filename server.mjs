@@ -1,49 +1,102 @@
-// Local dev server ONLY (Vercel uses api/psi.js directly in production).
-// Serves index.html and routes /api/psi through the real serverless handler.
+// Compare Site Scores — zero-dependency Node.js 24 LTS server, used in production AND local dev.
+// Serves index.html and proxies /api/psi to Google PageSpeed Insights (api/psi.js).
+//
+// Env: PSI_API_KEY (required), PORT (5050), HOST (127.0.0.1), TRUST_PROXY (0),
+//      PSI_TIMEOUT_MS (55000). See README.md → Deploy.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadEnvFile } from 'node:process';
 
-const dir = path.dirname(fileURLToPath(import.meta.url));
+const dir = import.meta.dirname;
 
-// tiny .env loader (no dependencies)
+// Load .env if present, using Node's built-in loader (stable since Node 24.10).
+// Optional — variables already set in the real environment win.
 try {
-  const env = fs.readFileSync(path.join(dir, '.env'), 'utf8');
-  for (const line of env.split('\n')) {
-    const m = line.match(/^\s*([\w.-]+)\s*=\s*(.*)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  loadEnvFile(path.join(dir, '.env'));
+} catch (e) {
+  if (e.code !== 'ENOENT') console.warn(`Warning: could not read .env — ${e.message}`);
+}
+
+// Imported after .env is loaded so api/psi.js sees its settings.
+const { default: handlePsi } = await import('./api/psi.js');
+
+const PORT = Number(process.env.PORT) || 5050;
+const HOST = process.env.HOST || '127.0.0.1';
+// Number of reverse proxies in front of this server (0 = clients connect directly).
+// Used to find the real client IP for rate limiting: each proxy appends one entry to
+// X-Forwarded-For, so the client is the Nth entry from the end. Anything before that
+// was sent by the client and can be spoofed.
+const TRUST_PROXY = Math.max(0, parseInt(process.env.TRUST_PROXY, 10) || 0);
+
+// The ONLY files served publicly. Everything else — .env, .git, source, docs — is a 404.
+const PUBLIC = { '/': 'index.html', '/index.html': 'index.html' };
+
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+};
+
+function clientIp(req) {
+  if (TRUST_PROXY > 0) {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const ip = xff[xff.length - TRUST_PROXY];
+    if (ip) return ip;
   }
-} catch {}
-
-const handler = (await import('./api/psi.js')).default;
-
-const TYPES = { html:'text/html', js:'text/javascript', css:'text/css', json:'application/json', svg:'image/svg+xml' };
+  return req.socket.remoteAddress || 'unknown';
+}
 
 const server = http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://localhost');
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+  const { pathname } = new URL(req.url, 'http://localhost');
 
-  if (u.pathname === '/api/psi') {
-    const shim = { query: Object.fromEntries(u.searchParams), headers: req.headers };
-    const resShim = {
-      _status: 200,
-      status(c){ this._status = c; return this; },
-      setHeader(k,v){ res.setHeader(k,v); return this; },
-      json(obj){ res.writeHead(this._status, { 'content-type':'application/json' }); res.end(JSON.stringify(obj)); },
-    };
-    try { await handler(shim, resShim); }
-    catch (e) { res.writeHead(500,{'content-type':'application/json'}); res.end(JSON.stringify({error:e.message})); }
+  if (pathname === '/api/psi') {
+    if (req.method !== 'GET') { res.writeHead(405, { allow: 'GET' }); return res.end(); }
+    try {
+      await handlePsi(req, res, clientIp(req));
+    } catch (e) {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(JSON.stringify({ error: e.message }));
+      } else if (!res.writableEnded) res.end();
+    }
     return;
   }
 
-  let p = u.pathname === '/' ? '/index.html' : u.pathname;
-  const file = path.join(dir, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
-  try {
-    const body = fs.readFileSync(file);
-    res.writeHead(200, { 'content-type': TYPES[file.split('.').pop()] || 'text/plain' });
-    res.end(body);
-  } catch { res.writeHead(404); res.end('Not found'); }
+  // Liveness check for hosts / uptime monitors.
+  if (pathname === '/healthz') {
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+    return res.end('ok');
+  }
+
+  const file = PUBLIC[pathname];
+  if (file && (req.method === 'GET' || req.method === 'HEAD')) {
+    try {
+      const body = fs.readFileSync(path.join(dir, file)); // read per request so edits show without a restart
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    } catch {
+      res.writeHead(500); return res.end('Server error');
+    }
+  }
+
+  res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+  res.end('Not found');
 });
 
-const port = process.env.PORT || 5050;
-server.listen(port, () => console.log('Site Score Compare (dev) → http://localhost:' + port));
+server.listen(PORT, HOST, () => {
+  console.log(`Compare Site Scores → http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  if (!process.env.PSI_API_KEY) console.warn('Warning: PSI_API_KEY is not set — /api/psi will return HTTP 500.');
+});
+
+// Graceful shutdown. On a stop signal (xCloud Release mode switching releases, PM2,
+// Ctrl+C) stop accepting new connections and let in-flight comparisons finish, but
+// never hang: force-exit after 25s (xCloud gives the old release 30s). A second
+// Ctrl+C exits immediately.
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 25_000).unref();
+  });
+}

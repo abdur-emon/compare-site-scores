@@ -1,10 +1,11 @@
 ===============================================================================
- Site Score Compare
- Compare PageSpeed Insights scores across multiple sites, Mobile & Desktop.
+ Compare Site Scores
+ Compare PageSpeed Insights scores for many sites at once, Mobile & Desktop.
+ https://compare-site-scores.necessarythings.dev
 ===============================================================================
 
-Version:      1.2.0
-Requires:     A free Google PageSpeed Insights API key + a Vercel account
+Version:      1.3.0
+Requires:     Node.js 24.22.3 (24 LTS, pinned) and a free Google PageSpeed Insights API key
 License:      Proprietary / internal (update as appropriate)
 Author:       WPDeveloper
 
@@ -13,14 +14,15 @@ Author:       WPDeveloper
  DESCRIPTION
 -------------------------------------------------------------------------------
 
-Site Score Compare is a public web app. Paste your site URLs, one per line, and
-compare Performance, Accessibility, Best Practices, and SEO scores across
-multiple sites -- on both Mobile and Desktop, side by side. Results can be
-downloaded as CSV.
+Compare Site Scores is a public web app. Paste your site URLs, one per line,
+and compare Performance, Accessibility, Best Practices, and SEO scores for many
+sites at once -- on both Mobile and Desktop, side by side. pagespeed.web.dev
+tests one URL at a time; this runs a whole list. Results can be downloaded as
+CSV.
 
-Visitors need NO API key of their own. Your Google key lives server-side in a
-Vercel serverless function. Every comparison runs a fresh live test, so
-re-testing a site after changes immediately reflects any improvements.
+Visitors need NO API key of their own. Your Google key stays on the server.
+Every comparison runs a fresh live test, so re-testing a site after changes
+immediately reflects any improvements.
 
 
 -------------------------------------------------------------------------------
@@ -28,10 +30,13 @@ re-testing a site after changes immediately reflects any improvements.
 -------------------------------------------------------------------------------
 
   index.html     Frontend (static, no build step, no framework).
-  api/psi.js     Serverless proxy that holds the secret API key + caches results.
-  server.mjs     Local dev server only (routes /api/psi to the real handler).
-  vercel.json    Function config (60s max duration for the PSI function).
-  package.json   Metadata + "npm run dev" script. No runtime dependencies.
+  api/psi.js     PageSpeed proxy: holds the secret key, validates input,
+                 rate-limits, and trims results. Runs a fresh test every time.
+  server.mjs     Zero-dependency Node server (production and local dev).
+                 Serves only index.html, /api/psi and /healthz.
+  package.json   Metadata + "npm start" / "npm run dev". No dependencies.
+                 Pins Node.js 24.22.3 exactly (engines "24.22.3").
+  .nvmrc         Node version for nvm and hosts that read it (24.22.3).
   .env           Local API key (git-ignored -- never committed).
   README.md      Full setup, deployment, and usage guide (Markdown).
   CHANGELOG.md   Release history.
@@ -46,37 +51,59 @@ re-testing a site after changes immediately reflects any improvements.
      (create or select any project) and click Enable.
   2. APIs & Services -> Credentials -> Create credentials -> API key.
   3. Copy the key (AIza...). Free tier: 25,000 requests/day, 240/min. No billing.
-  4. (Recommended) Edit the key -> API restrictions -> restrict it to the
-     "PageSpeed Insights API" only, then Save.
+  4. (Recommended) Edit the key:
+       API restrictions         -> "PageSpeed Insights API" only.
+       Application restrictions -> IP addresses -> your server's public IP.
 
 
 -------------------------------------------------------------------------------
- SETUP -- 2. DEPLOY TO VERCEL
+ SETUP -- 2. DEPLOY (any host that runs Node.js)
 -------------------------------------------------------------------------------
 
-  Option A -- GitHub (auto-deploys on every push)
-    1. Push this folder to a GitHub repo.
-    2. Go to https://vercel.com/new, import the repo, click Deploy.
-    3. Project -> Settings -> Environment Variables, add:
-         Name:  PSI_API_KEY
-         Value: your AIza... key
-       Apply to Production, Preview, and Development.
-    4. Redeploy so the key is picked up.
+  Production host: xCloud. Add New Site -> Deploy via Git -> Node.js, serving
+  mode "SSR (Node process)", start command "npm start", Node.js version 24,
+  Application Port 5050. Environment file:
+      PSI_API_KEY=AIza...
+      PORT=5050
+      TRUST_PROXY=1
+  Leave HOST unset (xCloud's nginx connects to 127.0.0.1). Logs: Monitoring ->
+  Logs -> PM2 Log. Full steps in README.md.
 
-  Option B -- Vercel CLI
-    npm i -g vercel
-    vercel                     # deploy (answer the prompts)
-    vercel env add PSI_API_KEY # paste your key; choose all environments
-    vercel --prod              # deploy to production with the key
+  Other hosts: upload the project to a VPS, Render, Railway, Fly.io, Docker,
+  cPanel Node.js app, etc., set the environment variables, and start it with:
 
-  IMPORTANT: Without PSI_API_KEY set on Vercel, the live API returns HTTP 500.
+      npm start
+
+  Environment variables:
+    PSI_API_KEY      (required) Your Google key. Without it /api/psi returns 500.
+    PORT             Port to listen on. Default 5050.
+    HOST             Interface to bind. Default 127.0.0.1 (behind a reverse
+                     proxy). Use 0.0.0.0 in Docker / PaaS.
+    TRUST_PROXY      Number of reverse proxies in front (for the real client IP
+                     in rate limiting). 1 behind nginx/Caddy, 2 behind
+                     Cloudflare + nginx. Default 0.
+    PSI_TIMEOUT_MS   Max time for one PageSpeed request. Default 55000 (must
+                     stay below the proxy timeout; nginx default is 60s).
+
+  Domain: point DNS for compare-site-scores.necessarythings.dev at the host
+  and serve it over HTTPS. HTTPS is REQUIRED -- .dev domains are on the HSTS
+  preload list, so browsers refuse plain HTTP.
+
+  Behind nginx: set proxy_read_timeout to 120s (default 60s is too short for
+  slow Lighthouse runs) and TRUST_PROXY=1. Caddy works out of the box:
+
+      compare-site-scores.necessarythings.dev {
+          reverse_proxy 127.0.0.1:5050
+      }
+
+  Keep it running with pm2 or systemd. GET /healthz returns "ok".
 
 
 -------------------------------------------------------------------------------
  SETUP -- 3. USE IT
 -------------------------------------------------------------------------------
 
-  Paste report links or site URLs (one per line) -> click "Compare scores".
+  Paste site URLs (one per line) -> click "Compare scores".
   Fresh Lighthouse lab runs can take 20-60 seconds. Download results as CSV.
 
 
@@ -101,10 +128,10 @@ re-testing a site after changes immediately reflects any improvements.
     so scores can differ slightly between runs and always reflect the site's
     current state -- re-test after changes to see improvements.
 
-  * Quota / abuse protection: with no caching, the per-IP rate limit in the
-    function is the primary safeguard for the free quota (25k/day). For a
-    high-traffic public site, add a durable rate limiter (e.g. Upstash Redis)
-    and a Google Cloud quota alert on the key.
+  * Quota / abuse protection: the per-IP rate limit (40 requests/min, in
+    memory, resets on restart) is the primary safeguard for the free quota
+    (25k/day). For a high-traffic public site, add a durable rate limiter
+    (e.g. Redis) and a Google Cloud quota alert on the key.
 
   * Report links are ambiguous: a link like
     .../analysis/https-gentle-farm-231751-1wp-site/... collapses dots and
@@ -115,6 +142,18 @@ re-testing a site after changes immediately reflects any improvements.
 -------------------------------------------------------------------------------
  CHANGELOG
 -------------------------------------------------------------------------------
+
+  = 1.3.0 =
+  Renamed to "Compare Site Scores", new home at
+  compare-site-scores.necessarythings.dev, and Vercel removed: the app is now
+  a self-hosted Node server (server.mjs) that runs on any Node host. The
+  server only exposes index.html, /api/psi and /healthz. Runtime upgraded to
+  Node.js 24 LTS (Node 18/20 are end-of-life), using Node's built-in .env
+  loader. New hero headline that leads with comparing many sites at once.
+
+  = 1.2.0 =
+  Renamed to "Site Score Compare" (from "SpeedMetrics"), input copy leads with
+  site URLs, and a transparent auto-retry for slow PageSpeed runs.
 
   = 1.1.0 =
   Smart one-click compare (with a confirm step only for lossy report links),
