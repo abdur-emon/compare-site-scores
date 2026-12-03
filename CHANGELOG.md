@@ -13,64 +13,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.3.0] - 2026-12-04
 
-### Added
-- New production home: **https://compare-site-scores.necessarythings.dev**
-  (canonical URL, `og:url`, `og:site_name`, and `homepage` in `package.json`).
-- `npm start` script and a `GET /healthz` liveness endpoint for hosts and
-  uptime monitors.
-- `.nvmrc` (`24.22.3`) so nvm and hosts that read it use the pinned Node version.
-- Server configuration via `HOST`, `PORT`, `TRUST_PROXY`, and `PSI_TIMEOUT_MS`.
-- Basic security headers on every response (`X-Content-Type-Options`,
-  `X-Frame-Options`, `Referrer-Policy`).
-- Graceful shutdown on `SIGTERM`/`SIGINT`: in-flight comparisons finish before
-  the process exits (force-exit after 25s). This is needed for xCloud's
-  zero-downtime Release mode.
-- xCloud deployment guide in the README (production host).
+The open-source release: a new name and home, self-hosting instead of Vercel, a pinned
+Node.js 24 LTS runtime, and everything needed for a public repository.
 
-### Removed
-- **Vercel.** Deleted `vercel.json` and the `.vercel` ignore entry. The app no
-  longer depends on any platform: `server.mjs` is now the production server and
-  runs on any Node.js host.
+### Added
+- **New home:** [compare-site-scores.necessarythings.dev](https://compare-site-scores.necessarythings.dev)
+  (canonical URL, `og:url`, `og:site_name`, and `homepage` in `package.json`).
+- **Open-source project files:** MIT `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`,
+  issue forms (bug report, feature request), a pull request template, and `.editorconfig`.
+- **New README** with screenshots, features, how it works, API reference and FAQ, and a
+  separate [deployment guide](docs/DEPLOYMENT.md) (xCloud and other hosts).
+- **GitHub link** in the site's nav bar.
+- `npm start` script and a `GET /healthz` endpoint for hosts and uptime monitors.
+- Server settings: `HOST`, `PORT`, `TRUST_PROXY` and `PSI_TIMEOUT_MS`.
+- **Graceful shutdown** on `SIGTERM`/`SIGINT`: comparisons already running finish before
+  the process exits (forced exit after 25s). Needed for xCloud's zero-downtime Release mode.
+- Basic security headers on every response (`X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`).
+- `.nvmrc` so nvm and hosts that read it use the pinned Node.js version.
 
 ### Changed
-- **Runtime is now Node.js 24 LTS "Krypton", pinned to exactly 24.22.3**
-  (`engines.node: "24.22.3"`, `.nvmrc`). 24.22.3 is the latest 24.x *security*
-  release (18 CVE fixes, 9 High) and has had weeks of production use; the newer
-  24.23.0 is a 4-day-old feature release with no security fixes, so it is
-  deliberately not used. Node 24 is supported until 2028-04-30. The previous
-  `>=18` allowed Node 18 and 20, which are both end-of-life.
-- `.env` is now loaded with Node's built-in `process.loadEnvFile()` (stable since
-  24.10) instead of a hand-written parser. Real environment variables still take
-  priority, and quoted values and `#` comments are parsed correctly.
-- `import.meta.dirname` (stable since 24.0) replaces the
-  `fileURLToPath(import.meta.url)` workaround.
-- PageSpeed requests now send the API's documented enum values
-  (`PERFORMANCE`, `ACCESSIBILITY`, `BEST_PRACTICES`, `SEO`; `MOBILE`/`DESKTOP`)
-  instead of the lowercase aliases. PageSpeed Insights API v5 is current and none
-  of its deprecated parts (the PWA category, `emulatedFormFactor`) are used.
-- `api/psi.js` is now a plain Node `http` handler (`handlePsi(req, res, clientIp)`)
-  instead of a Vercel function. The PageSpeed time budget is no longer capped by
-  Vercel's 60s limit; it defaults to 55s (below nginx's 60s proxy timeout) and is
-  configurable with `PSI_TIMEOUT_MS`.
-- The client IP for rate limiting comes from the socket, or from
-  `X-Forwarded-For` only when `TRUST_PROXY` says how many proxies to trust, so
-  it can't be spoofed by clients connecting directly.
-- Docs (README, readme.txt, CLAUDE.md) rewritten for self-hosting: env vars,
-  domain + HTTPS setup (required for `.dev`), and Caddy/nginx examples.
-- **Renamed the app to "Compare Site Scores"** (from "Site Score Compare") across
-  the UI (page title, Open Graph title, nav wordmark, logo label, footer), the
-  CSV export filename (`compare-site-scores.csv`), the package name, the dev
-  server log, and the docs.
-- New hero headline that leads with bulk comparison: "Want to compare a bulk
-  amount of site scores, all at once?" The headline now wraps onto balanced
-  lines (two on desktop) instead of being forced onto one line.
-- Nav tagline is now "Bulk PageSpeed Comparison".
+- **Renamed the app to "Compare Site Scores"** (from "Site Score Compare") across the UI,
+  the CSV export filename (`compare-site-scores.csv`), the package name and the docs. The
+  nav tagline is now "Bulk PageSpeed Comparison".
+- **New hero headline:** "Want to compare a bulk amount of site scores, all at once?" It
+  now wraps onto balanced lines (two on desktop) instead of being forced onto one line.
+- **Runtime is Node.js 24 LTS "Krypton", pinned to exactly 24.22.3** (`engines.node`,
+  `.nvmrc`). 24.22.3 is the newest 24.x security release (18 CVE fixes, 9 rated High)
+  and has had weeks of real-world use. The newer 24.23.0 is a feature-only release from
+  4 days earlier and is deliberately not used. Node 24 is supported until 2028-04-30.
+  The previous `>=18` allowed Node 18 and 20, which are both end-of-life.
+- `api/psi.js` is now a plain Node.js `http` handler instead of a Vercel function. The
+  PageSpeed time budget defaults to 55s (below nginx's 60s proxy timeout) and can be
+  changed with `PSI_TIMEOUT_MS`.
+- The rate limiter takes the visitor's IP from the connection, and reads
+  `X-Forwarded-For` only when `TRUST_PROXY` says how many proxies to trust, so the IP
+  can't be faked by visitors connecting directly.
+- `.env` is loaded with Node's built-in `process.loadEnvFile()` (stable since 24.10)
+  instead of a hand-written parser. Variables already in the environment still take
+  priority, and quoted values and `#` comments are now parsed correctly.
+- `import.meta.dirname` (stable since 24.0) replaces the `fileURLToPath` workaround.
+- PageSpeed requests send the API's documented values (`PERFORMANCE`, `ACCESSIBILITY`,
+  `BEST_PRACTICES`, `SEO`; `MOBILE`/`DESKTOP`). PageSpeed Insights API v5 is current, and
+  none of its deprecated parts (the PWA category, `emulatedFormFactor`) are used.
+- On narrow screens, the nav buttons move to their own row instead of squeezing the logo.
+
+### Removed
+- **Vercel.** Deleted `vercel.json` and the `.vercel` ignore entry. The app no longer
+  depends on any platform: `server.mjs` is the production server and runs on any Node.js
+  host.
+
+### Fixed
+- A malformed request path (for example `GET //[`) no longer crashes the server. It now
+  gets a `400`, and any unexpected error in a request is answered with a `500` instead
+  of stopping the process.
+- When Google answers with an HTML error page instead of JSON, the request is retried
+  like any other temporary failure, and the error message is clear. A network failure
+  reaching Google is reported as `502`, separate from a timeout (`504`).
+- Errors that retrying can't fix (`4xx`, such as a page Google can't load) are shown
+  right away instead of after a 10-second automatic retry.
+- Duplicate URLs (ignoring letter case) are tested only once, and the status line says
+  how many were removed.
+- While a comparison is running, the Compare, Run, Clear and Download CSV buttons are
+  disabled, so a half-finished run can't be cleared, restarted or exported.
+- On phones, the results table shows two or three score columns instead of one, and
+  long host names break at the dots instead of mid-word.
+- On short landscape screens (phones turned sideways), the paste box now fits on the
+  first screen.
+- Accessibility: the paste box and the confirm step's URL fields have proper labels,
+  and the remove buttons say what they do.
 
 ### Security
-- The server now serves an explicit allowlist (`/`, `/index.html`, `/api/psi`,
-  `/healthz`) and binds to `127.0.0.1` by default. Previously the dev server
-  served every file in the project folder (including `.env` with the API key
-  and `.git/`) on all network interfaces.
+- The server serves an explicit allowlist (`/`, `/index.html`, `/api/psi`, `/healthz`)
+  and listens on `127.0.0.1` by default. Previously the dev server served every file in
+  the project folder, including `.env` (with the API key) and `.git/`, to the whole
+  local network.
 
 ## [1.2.0] - 2026-07-16
 
@@ -146,8 +163,8 @@ Initial release.
 - **Vercel config** (`vercel.json`) — 60s max duration for the PSI function.
 - Documentation (`README.md`) covering key creation, deployment, and usage.
 
-[Unreleased]: https://example.com/compare/HEAD
-[1.3.0]: https://example.com/releases/tag/v1.3.0
-[1.2.0]: https://example.com/releases/tag/v1.2.0
-[1.1.0]: https://example.com/releases/tag/v1.1.0
-[1.0.0]: https://example.com/releases/tag/v1.0.0
+[Unreleased]: https://github.com/abdur-emon/site-score-compare/commits/main
+[1.3.0]: https://github.com/abdur-emon/site-score-compare/pull/2
+[1.2.0]: https://github.com/abdur-emon/site-score-compare/tree/a2ed3a9
+[1.1.0]: https://github.com/abdur-emon/site-score-compare/tree/55b5b7d
+[1.0.0]: https://github.com/abdur-emon/site-score-compare/tree/d0d8e4a

@@ -47,21 +47,35 @@ function clientIp(req) {
   return req.socket.remoteAddress || 'unknown';
 }
 
+// Every request goes through route(); any error it throws is answered with a 500 here
+// instead of escaping as an unhandled rejection, which would crash the whole process.
 const server = http.createServer(async (req, res) => {
+  try {
+    await route(req, res);
+  } catch (e) {
+    console.error('Request failed:', e);
+    if (!res.headersSent) {
+      res.writeHead(500, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ error: 'Internal server error' }));
+    } else if (!res.writableEnded) res.end();
+  }
+});
+
+async function route(req, res) {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
-  const { pathname } = new URL(req.url, 'http://localhost');
+
+  // A malformed request target (e.g. "GET //[") makes new URL() throw; answer 400.
+  let pathname;
+  try {
+    ({ pathname } = new URL(req.url, 'http://localhost'));
+  } catch {
+    res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+    return res.end('Bad request');
+  }
 
   if (pathname === '/api/psi') {
     if (req.method !== 'GET') { res.writeHead(405, { allow: 'GET' }); return res.end(); }
-    try {
-      await handlePsi(req, res, clientIp(req));
-    } catch (e) {
-      if (!res.headersSent) {
-        res.writeHead(500, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-        res.end(JSON.stringify({ error: e.message }));
-      } else if (!res.writableEnded) res.end();
-    }
-    return;
+    return handlePsi(req, res, clientIp(req));
   }
 
   // Liveness check for hosts / uptime monitors.
@@ -83,7 +97,7 @@ const server = http.createServer(async (req, res) => {
 
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
   res.end('Not found');
-});
+}
 
 server.listen(PORT, HOST, () => {
   console.log(`Compare Site Scores → http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);

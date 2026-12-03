@@ -4,7 +4,7 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## What this is
 
-**Compare Site Scores** — a small public web app that compares Google PageSpeed
+**Compare Site Scores** — a small, open-source (MIT) web app that compares Google PageSpeed
 Insights scores (Performance, Accessibility, Best Practices, SEO) for many sites
 at once, on Mobile and Desktop. Live at
 **https://compare-site-scores.necessarythings.dev**. Self-hosted as a single
@@ -131,4 +131,24 @@ handler in `server.mjs` supports xCloud Release mode — keep it. The app also
 runs on any other Node host. Start with `npm start` and set
 `PSI_API_KEY` in the host's environment. `.dev` is HSTS-preloaded, so HTTPS is
 mandatory. Behind nginx, raise `proxy_read_timeout` (≥120s) and set
-`TRUST_PROXY=1`. Full instructions are in `README.md`.
+`TRUST_PROXY=1`. Full instructions are in `docs/DEPLOYMENT.md`.
+
+## Public repo and docs
+
+This is a public, MIT-licensed open-source repo (© Abdur Rahman Emon). Docs are
+written for outside visitors and contributors, so keep them accurate and in sync:
+
+| File | Holds |
+|---|---|
+| `README.md` | Landing page: what/why, features, screenshots, how it works, quick start, config, API, structure, FAQ |
+| `docs/DEPLOYMENT.md` | All deployment detail (xCloud first, other hosts, domain/HTTPS, key hardening) |
+| `readme.txt` | Plain-text mirror of README (kept on purpose — update it alongside README) |
+| `CHANGELOG.md` | Keep a Changelog; add user-visible changes under `[Unreleased]` |
+| `CONTRIBUTING.md`, `SECURITY.md`, `.github/` | Contributor guide, private vuln reporting, issue forms, PR template |
+
+- Config, env vars, API status codes and the project tree appear in several of
+  these files — when one changes, update every copy.
+- `docs/images/*.png` are real screenshots (1280×820 home, results element,
+  confirm-step element, 390×844 mobile), taken from a local run. Retake them
+  when the UI changes visibly. `docs/images/logo.svg` mirrors the inline logo.
+- Never commit `.env`, `.claude/settings.local.json` or `.playwright-mcp/`.

@@ -92,7 +92,13 @@ export default async function handlePsi(req, res, clientIp = 'unknown') {
         await new Promise((done) => setTimeout(done, 1500 * attempt));
       }
       r = await fetch(api.toString(), { signal: controller.signal });
-      data = await r.json();
+      // Google's front end can answer with an HTML error page during outages; treat a
+      // body that isn't JSON as an empty result so the status check below decides
+      // (a 5xx is retried) instead of failing on the parse.
+      data = await r.json().catch((e) => {
+        if (e.name === 'AbortError') throw e;
+        return {};
+      });
       const ok = r.ok && !data.error;
       if (ok) { lastErr = null; break; }
       lastErr = data.error?.message || `PageSpeed API returned HTTP ${r.status}`;
@@ -119,10 +125,11 @@ export default async function handlePsi(req, res, clientIp = 'unknown') {
       scores,
     });
   } catch (e) {
-    const timedOut = e.name === 'AbortError';
-    return send(res, 504, {
-      error: timedOut ? 'PageSpeed took too long to respond — please try again.' : `Upstream fetch failed: ${e.message}`,
-    });
+    if (e.name === 'AbortError') {
+      return send(res, 504, { error: 'PageSpeed took too long to respond — please try again.' });
+    }
+    // Network-level failure reaching Google (DNS, connection reset, …).
+    return send(res, 502, { error: 'Could not reach PageSpeed Insights — please try again.' });
   } finally {
     clearTimeout(timeout);
   }
