@@ -266,4 +266,4 @@ for how to report them privately.
 
 ## License
 
-[MIT](LICENSE) © 2026 [Abdur Rahman Emon](https://emon.info)
+[MIT](LICENSE) © 2026 [Abdur Rahman Emon](https://abduremon.com)

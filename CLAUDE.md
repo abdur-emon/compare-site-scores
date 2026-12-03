@@ -113,6 +113,14 @@ Opening `index.html` via `file://` will NOT work — `/api/psi` needs the server
   `none` and there are no `box-shadow` drop shadows; keep it that way unless asked.
   Semantic score colors (good/avg/bad) are separate from the accent and shouldn't
   change with the theme.
+- **The footer** (`<footer class="site-footer">`, `.sf-*` classes) is a full-width dark
+  band that deliberately mirrors the footer **structure** of the sibling app
+  calendariums.necessarythings.dev: about + Ask-AI chips │ quick-test form + score
+  cards; 4 link columns; stats + 4-item checklist; credit pill + © line. Keep that
+  structure when editing; content may differ. Its colors come from the `--night*` and
+  `--accent-on-night*` tokens. The quick-test form adds a URL to the paste box and runs
+  Compare. `#footerBtn` is locked by `setRunning()` like the other buttons. Bump the
+  version in the © line along with `package.json`.
 - The in-memory rate limiter in `api/psi.js` is best-effort per process (resets
   on restart). Since responses are `no-store` (no caching), this limiter is the
   **primary** quota safeguard. If asked to harden abuse protection, add a

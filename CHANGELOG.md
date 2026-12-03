@@ -24,6 +24,12 @@ Node.js 24 LTS runtime, and everything needed for a public repository.
 - **New README** with screenshots, features, how it works, API reference and FAQ, and a
   separate [deployment guide](docs/DEPLOYMENT.md) (xCloud and other hosts).
 - **GitHub link** in the site's nav bar.
+- **New footer**, matching the layout of the other necessarythings.dev apps:
+  - "Ask AI about Compare Site Scores" links (ChatGPT, Claude, Grok, Perplexity).
+  - A one-click quick test that adds a site to the list and runs it.
+  - The score bands.
+  - Link columns: Explore, Learn, Open source, and the 4 Lighthouse categories.
+  - Project highlights, and the author credit.
 - `npm start` script and a `GET /healthz` endpoint for hosts and uptime monitors.
 - Server settings: `HOST`, `PORT`, `TRUST_PROXY` and `PSI_TIMEOUT_MS`.
 - **Graceful shutdown** on `SIGTERM`/`SIGINT`: comparisons already running finish before
@@ -57,6 +63,7 @@ Node.js 24 LTS runtime, and everything needed for a public repository.
   `BEST_PRACTICES`, `SEO`; `MOBILE`/`DESKTOP`). PageSpeed Insights API v5 is current, and
   none of its deprecated parts (the PWA category, `emulatedFormFactor`) are used.
 - On narrow screens, the nav buttons move to their own row instead of squeezing the logo.
+- The author link now points to [abduremon.com](https://abduremon.com/) (footer, `package.json`, README).
 
 ### Removed
 - **Vercel.** Deleted `vercel.json` and the `.vercel` ignore entry. The app no longer

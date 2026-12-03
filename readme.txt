@@ -10,7 +10,7 @@ Version:      1.3.0
 Requires:     Node.js 24 LTS (pinned: 24.22.3) and a free Google PageSpeed
               Insights API key
 License:      MIT (see LICENSE)
-Author:       Abdur Rahman Emon (https://emon.info)
+Author:       Abdur Rahman Emon (https://abduremon.com)
 
 This is the plain-text version of README.md. README.md has screenshots and
 more detail.
