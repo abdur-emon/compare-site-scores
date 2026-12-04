@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   redirect, but update any local clone with:
   `git remote set-url origin https://github.com/abdur-emon/compare-site-scores.git`
 
+### Fixed
+- Deploys on hosts that install with `npm ci` (including xCloud's default deploy
+  script) failed, because `npm ci` requires a `package-lock.json`. The repository now
+  includes one. It lists no dependencies, so nothing is downloaded.
+
 ### Planned
 - Durable rate limiting (e.g. Redis) to replace the best-effort in-memory
   limiter for high-traffic public use.

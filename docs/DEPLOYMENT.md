@@ -58,7 +58,7 @@ Open your server in xCloud → **Add New Site** → **Deploy via Git**, and use:
 | Start command | `npm start` |
 | Application port | `5050` (any free port; it must match `PORT` below) |
 | Advance → Node.js version | **24** |
-| Build & deploy script | Keep the default install line. There's no build step. |
+| Build & deploy script | Keep the default (`$XCLOUD_NPM ci`). It installs nothing and there's no build step. |
 
 ### 2. Add the environment file
 
@@ -85,6 +85,10 @@ Click **Deploy** and open the staging domain. Check that:
 If something is wrong, open **Monitoring → Logs → PM2 Log** for the app's output. A
 `502 Bad Gateway` means nginx can't reach the app: check that **Application Port**
 matches `PORT`.
+
+If the deploy stops at `$XCLOUD_NPM ci` with npm's usage text, the repository is
+missing `package-lock.json` (for example, an old fork). `npm ci` only runs when a
+lockfile exists. Pull the latest `main`, or change the line to `$XCLOUD_NPM install`.
 
 ### 4. Optional: zero-downtime deploys
 

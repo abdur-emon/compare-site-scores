@@ -125,6 +125,7 @@ column highlighted.
   .github/            Issue and pull request templates.
   .nvmrc              Pinned Node.js version (24.22.3).
   package.json        Scripts and metadata. No dependencies.
+  package-lock.json   Empty lockfile, so "npm ci" works on hosts that run it.
   CHANGELOG.md        Release history.
   CONTRIBUTING.md     How to contribute.
   SECURITY.md         How to report a vulnerability privately.
