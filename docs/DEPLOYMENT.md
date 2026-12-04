@@ -50,7 +50,7 @@ Open your server in xCloud → **Add New Site** → **Deploy via Git**, and use:
 
 | Setting | Value |
 |---|---|
-| Repository | `https://github.com/abdur-emon/site-score-compare` (or your fork) |
+| Repository | `https://github.com/abdur-emon/compare-site-scores` (or your fork) |
 | Branch | `main` |
 | Application type | **Node.js** |
 | Domain | Start with the free **staging domain**; add your own domain after testing |

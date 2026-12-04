@@ -5,7 +5,7 @@
 ===============================================================================
 
 Live app:     https://compare-site-scores.necessarythings.dev
-Source code:  https://github.com/abdur-emon/site-score-compare
+Source code:  https://github.com/abdur-emon/compare-site-scores
 Version:      1.3.0
 Requires:     Node.js 24 LTS (pinned: 24.22.3) and a free Google PageSpeed
               Insights API key
@@ -41,8 +41,8 @@ column highlighted.
  QUICK START (LOCAL)
 -------------------------------------------------------------------------------
 
-  git clone https://github.com/abdur-emon/site-score-compare.git
-  cd site-score-compare
+  git clone https://github.com/abdur-emon/compare-site-scores.git
+  cd compare-site-scores
   nvm use                                    (optional: uses .nvmrc)
   echo "PSI_API_KEY=your-key-here" > .env    (.env is git-ignored)
   npm run dev
