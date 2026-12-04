@@ -1,0 +1,48 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! For **security problems**, please don't use this form. See [SECURITY.md](https://github.com/abdur-emon/site-score-compare/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: I compared 3 sites and the Desktop table showed "Bad response from server" for one of them…
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the URLs you tested, if they're public.
+      placeholder: |
+        1. Paste these URLs: …
+        2. Click "Compare scores"
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - The live site (compare-site-scores.necessarythings.dev)
+        - My own self-hosted copy
+        - Local development
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on macOS / Safari on iPhone
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      description: The error shown in the table, the browser console, or server logs (self-hosted). Remove any API keys first.
+      render: text

@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "site-score-compare",
+      "name": "compare-site-scores",
       "runtimeExecutable": "node",
       "runtimeArgs": ["server.mjs"],
       "port": 5050
