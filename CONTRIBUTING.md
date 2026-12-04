@@ -5,9 +5,9 @@ are all welcome.
 
 ## Ways to help
 
-- **Report a bug:** [open a bug report](https://github.com/abdur-emon/site-score-compare/issues/new?template=bug_report.yml).
+- **Report a bug:** [open a bug report](https://github.com/abdur-emon/compare-site-scores/issues/new?template=bug_report.yml).
   Include the URLs you tested (if they're public), what you expected, and what happened.
-- **Suggest a feature:** [open a feature request](https://github.com/abdur-emon/site-score-compare/issues/new?template=feature_request.yml).
+- **Suggest a feature:** [open a feature request](https://github.com/abdur-emon/compare-site-scores/issues/new?template=feature_request.yml).
   Explain the problem it solves.
 - **Send a pull request:** for anything larger than a small fix, please open an issue
   first so we can agree on the approach before you spend time on it.
@@ -19,8 +19,8 @@ You need [Node.js 24 LTS](https://nodejs.org) (the pinned version is in `.nvmrc`
 [PageSpeed Insights API key](https://developers.google.com/speed/docs/insights/v5/get-started#APIKey).
 
 ```bash
-git clone https://github.com/abdur-emon/site-score-compare.git
-cd site-score-compare
+git clone https://github.com/abdur-emon/compare-site-scores.git
+cd compare-site-scores
 nvm use                                  # optional, picks the version from .nvmrc
 echo "PSI_API_KEY=your-key-here" > .env  # never commit .env
 npm run dev                              # http://localhost:5050

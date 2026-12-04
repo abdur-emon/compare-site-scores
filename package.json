@@ -17,10 +17,10 @@
   "homepage": "https://compare-site-scores.necessarythings.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/abdur-emon/site-score-compare.git"
+    "url": "git+https://github.com/abdur-emon/compare-site-scores.git"
   },
   "bugs": {
-    "url": "https://github.com/abdur-emon/site-score-compare/issues"
+    "url": "https://github.com/abdur-emon/compare-site-scores/issues"
   },
   "license": "MIT",
   "author": {

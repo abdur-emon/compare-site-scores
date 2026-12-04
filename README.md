@@ -12,8 +12,8 @@
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
 
 [**Open the app →**](https://compare-site-scores.necessarythings.dev) &nbsp;·&nbsp;
-[Report a bug](https://github.com/abdur-emon/site-score-compare/issues/new?template=bug_report.yml) &nbsp;·&nbsp;
-[Request a feature](https://github.com/abdur-emon/site-score-compare/issues/new?template=feature_request.yml)
+[Report a bug](https://github.com/abdur-emon/compare-site-scores/issues/new?template=bug_report.yml) &nbsp;·&nbsp;
+[Request a feature](https://github.com/abdur-emon/compare-site-scores/issues/new?template=feature_request.yml)
 
 <br />
 
@@ -92,8 +92,8 @@ flowchart LR
 [PageSpeed Insights API key](https://developers.google.com/speed/docs/insights/v5/get-started#APIKey).
 
 ```bash
-git clone https://github.com/abdur-emon/site-score-compare.git
-cd site-score-compare
+git clone https://github.com/abdur-emon/compare-site-scores.git
+cd compare-site-scores
 
 nvm use                                  # optional: switches to the pinned Node version from .nvmrc
 echo "PSI_API_KEY=your-key-here" > .env  # .env is git-ignored

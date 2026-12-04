@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The GitHub repository is renamed to **compare-site-scores** (from `site-score-compare`),
+  matching the app's name. Links in the app and docs point to the new URL. Old URLs
+  redirect, but update any local clone with:
+  `git remote set-url origin https://github.com/abdur-emon/compare-site-scores.git`
+
 ### Planned
 - Durable rate limiting (e.g. Redis) to replace the best-effort in-memory
   limiter for high-traffic public use.
@@ -170,8 +176,8 @@ Initial release.
 - **Vercel config** (`vercel.json`) — 60s max duration for the PSI function.
 - Documentation (`README.md`) covering key creation, deployment, and usage.
 
-[Unreleased]: https://github.com/abdur-emon/site-score-compare/commits/main
-[1.3.0]: https://github.com/abdur-emon/site-score-compare/pull/2
-[1.2.0]: https://github.com/abdur-emon/site-score-compare/tree/a2ed3a9
-[1.1.0]: https://github.com/abdur-emon/site-score-compare/tree/55b5b7d
-[1.0.0]: https://github.com/abdur-emon/site-score-compare/tree/d0d8e4a
+[Unreleased]: https://github.com/abdur-emon/compare-site-scores/commits/main
+[1.3.0]: https://github.com/abdur-emon/compare-site-scores/pull/2
+[1.2.0]: https://github.com/abdur-emon/compare-site-scores/tree/a2ed3a9
+[1.1.0]: https://github.com/abdur-emon/compare-site-scores/tree/55b5b7d
+[1.0.0]: https://github.com/abdur-emon/compare-site-scores/tree/d0d8e4a

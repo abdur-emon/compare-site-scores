@@ -12,7 +12,7 @@ receives security fixes.
 
 Report them privately through GitHub instead:
 
-1. Go to the repository's **[Security tab → Report a vulnerability](https://github.com/abdur-emon/site-score-compare/security/advisories/new)**.
+1. Go to the repository's **[Security tab → Report a vulnerability](https://github.com/abdur-emon/compare-site-scores/security/advisories/new)**.
 2. Describe the problem, how to reproduce it, and what an attacker could do with it.
 
 You can expect an acknowledgement within a few days. Once the issue is confirmed, a fix is
