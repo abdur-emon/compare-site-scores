@@ -92,6 +92,9 @@ Opening `index.html` via `file://` will NOT work — `/api/psi` needs the server
 
 ## Conventions & gotchas
 
+- **Keep `package-lock.json` committed.** It lists no dependencies, but xCloud's default
+  deploy script runs `npm ci`, which fails without a lockfile. After changing
+  `package.json` (version, engines), regenerate it with `npm install --package-lock-only`.
 - **Never hardcode or commit the API key.** It lives only in `.env` locally and
   in the host's environment in production. If a key is ever exposed, rotate it
   in the Google Cloud Console.
