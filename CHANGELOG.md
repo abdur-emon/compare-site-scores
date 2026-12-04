@@ -7,17 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- The GitHub repository is renamed to **compare-site-scores** (from `site-score-compare`),
-  matching the app's name. Links in the app and docs point to the new URL. Old URLs
-  redirect, but update any local clone with:
-  `git remote set-url origin https://github.com/abdur-emon/compare-site-scores.git`
-
-### Fixed
-- Deploys on hosts that install with `npm ci` (including xCloud's default deploy
-  script) failed, because `npm ci` requires a `package-lock.json`. The repository now
-  includes one. It lists no dependencies, so nothing is downloaded.
-
 ### Planned
 - Durable rate limiting (e.g. Redis) to replace the best-effort in-memory
   limiter for high-traffic public use.
@@ -75,6 +64,10 @@ Node.js 24 LTS runtime, and everything needed for a public repository.
   none of its deprecated parts (the PWA category, `emulatedFormFactor`) are used.
 - On narrow screens, the nav buttons move to their own row instead of squeezing the logo.
 - The author link now points to [abduremon.com](https://abduremon.com/) (footer, `package.json`, README).
+- The GitHub repository is renamed to **compare-site-scores** (from `site-score-compare`),
+  matching the app's name. Links in the app and docs point to the new URL. Old URLs
+  redirect, but update any local clone with:
+  `git remote set-url origin https://github.com/abdur-emon/compare-site-scores.git`
 
 ### Removed
 - **Vercel.** Deleted `vercel.json` and the `.vercel` ignore entry. The app no longer
@@ -82,6 +75,9 @@ Node.js 24 LTS runtime, and everything needed for a public repository.
   host.
 
 ### Fixed
+- Deploys on hosts that install with `npm ci` (including xCloud's default deploy
+  script) failed, because `npm ci` requires a `package-lock.json`. The repository now
+  includes one. It lists no dependencies, so nothing is downloaded.
 - A malformed request path (for example `GET //[`) no longer crashes the server. It now
   gets a `400`, and any unexpected error in a request is answered with a `500` instead
   of stopping the process.
@@ -181,8 +177,8 @@ Initial release.
 - **Vercel config** (`vercel.json`) — 60s max duration for the PSI function.
 - Documentation (`README.md`) covering key creation, deployment, and usage.
 
-[Unreleased]: https://github.com/abdur-emon/compare-site-scores/commits/main
-[1.3.0]: https://github.com/abdur-emon/compare-site-scores/pull/2
+[Unreleased]: https://github.com/abdur-emon/compare-site-scores/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/abdur-emon/compare-site-scores/releases/tag/v1.3.0
 [1.2.0]: https://github.com/abdur-emon/compare-site-scores/tree/a2ed3a9
 [1.1.0]: https://github.com/abdur-emon/compare-site-scores/tree/55b5b7d
 [1.0.0]: https://github.com/abdur-emon/compare-site-scores/tree/d0d8e4a
